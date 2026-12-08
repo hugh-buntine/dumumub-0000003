@@ -177,7 +177,6 @@ private:
     std::array<float, 1024> currentWaveBufferTableR;
 
     // Initialization State
-    bool waveTablesInitialized = false;
 
     // Envelope Parameters
     juce::ADSR::Parameters adsrParams;

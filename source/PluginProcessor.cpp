@@ -37,9 +37,18 @@ DUMUMUB003AudioProcessor::DUMUMUB003AudioProcessor()
     loudnessL = 0.0f;
     loudnessR = 0.0f;
 
-    // Initialize wavetable arrays
-    waveTableL.fill(0.0);
-    waveTableR.fill(0.0);
+    // Build the template waveforms and default both channels to sine.
+    // Done here, not in prepareToPlay: hosts like FL Studio call
+    // setStateInformation before the first prepareToPlay, and initialising
+    // there overwrote the restored (hand-drawn) wavetable with a sine.
+    fillSineWavetable();
+    fillSquareWavetable();
+    fillTriangleWavetable();
+    fillSawtoothWavetable();
+    fillAudioWavetables();
+    fillImageWavetable();
+    copyWaveTableToL(sineWave);
+    copyWaveTableToR(sineWave);
 
     currentWaveBufferTableL.fill(0.0);
     currentWaveBufferTableR.fill(0.0);
@@ -133,23 +142,6 @@ void DUMUMUB003AudioProcessor::changeProgramName (int index, const juce::String&
 //==============================================================================
 void DUMUMUB003AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    // Initialize wavetables on first playback preparation
-    if (!waveTablesInitialized)
-    {
-        fillSineWavetable();
-        fillSquareWavetable();
-        fillTriangleWavetable();
-        fillSawtoothWavetable();
-        fillAudioWavetables();
-        fillImageWavetable();
-
-        // Set default sine wave for both channels
-        copyWaveTableToL(sineWave);
-        copyWaveTableToR(sineWave);
-
-        waveTablesInitialized = true;
-    }
-
     // Configure synthesizer sample rate
     synthesiser.setCurrentPlaybackSampleRate(sampleRate);
 }
